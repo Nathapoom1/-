@@ -1,0 +1,1177 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารจัดการร้านจำหน่ายคอนกรีตและวัสดุก่อสร้าง - ERP Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { 
+            --primary: #2563EB; --primary-hover: #1D4ED8; 
+            --secondary: #6B7280; --success: #10B981; 
+            --danger: #EF4444; --warning: #F59E0B; --info: #0EA5E9; 
+            --dark: #0F172A; --sidebar-bg: #0B1120;
+            --text-main: #334155; --text-muted: #64748B;
+            --bg-main: #F1F5F9; --bg-card: #FFFFFF;
+            --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-hover: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            --header-h: 76px; --side-w: 280px;
+        }
+
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { margin: 0; background: var(--bg-main); color: var(--text-main); overflow: hidden; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        /* Typography & Badges */
+        h1, h2, h3, h4, h5 { margin: 0; }
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .badge-warning { background: #FEF3C7; color: #B45309; }
+        .badge-success { background: #D1FAE5; color: #047857; }
+        .badge-danger { background: #FEE2E2; color: #B91C1C; }
+        .badge-info { background: #DBEAFE; color: #1D4ED8; }
+
+        /* Buttons */
+        .btn { padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 500; font-size: 15px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); display: inline-flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: 0.3px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); color: white; }
+        .btn-success { background: linear-gradient(135deg, #10B981 0%, #047857 100%); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%); color: white; }
+        .btn-outline { background: transparent; border: 2px solid #E2E8F0; color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #EFF6FF; }
+        
+        .act-btn { padding: 6px 10px; border-radius: 6px; cursor: pointer; border: 1px solid #E2E8F0; background: white; margin: 0 2px; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .act-btn.edit { color: var(--primary); } .act-btn.edit:hover { background: #EFF6FF; border-color: var(--primary); }
+        .act-btn.del { color: var(--danger); } .act-btn.del:hover { background: #FEF2F2; border-color: var(--danger); }
+        .act-btn.print { color: var(--success); } .act-btn.print:hover { background: #D1FAE5; border-color: var(--success); }
+
+        /* Form Controls */
+        .form-control { padding: 12px 16px; border: 1px solid #CBD5E1; border-radius: 10px; width: 100%; font-size: 15px; transition: all 0.3s; background: #F8FAFC; color: var(--text-main); }
+        .form-control:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.1); }
+        .form-control:disabled { opacity: 0.7; cursor: not-allowed; }
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: var(--text-main); }
+
+        /* Login Screen */
+        .login-container { display: flex; height: 100vh; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(30,58,138,0.85)), url('https://images.unsplash.com/photo-1541888086225-ee53670c536f?q=80&w=1920&auto=format&fit=crop') center/cover; }
+        .login-box { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); padding: 48px 40px; border-radius: var(--radius-xl); width: 460px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); animation: zoomIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275); border: 1px solid rgba(255,255,255,0.2); }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* Main App Layout */
+        .app-container { display: none; height: 100vh; overflow: hidden; }
+        .sidebar { width: var(--side-w); background: var(--sidebar-bg); background-image: radial-gradient(circle at 50% -20%, #1e293b, transparent 50%); color: #CBD5E1; display: flex; flex-direction: column; z-index: 20; box-shadow: 4px 0 15px rgba(0,0,0,0.1); }
+        .sidebar-header { min-height: var(--header-h); display: flex; align-items: center; padding: 0 28px; font-size: 20px; font-weight: 600; color: white; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 12px; }
+        .sidebar-header i { font-size: 26px; color: var(--info); filter: drop-shadow(0 2px 4px rgba(14,165,233,0.4)); }
+        
+        .nav-menu { padding: 24px 0; margin: 0; list-style: none; overflow-y: auto; flex: 1; }
+        .nav-item { padding: 14px 24px; margin: 8px 16px; border-radius: 12px; font-size: 15px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 16px; transition: all 0.3s; opacity: 0.8; }
+        .nav-item i { font-size: 18px; width: 24px; text-align: center; transition: 0.3s; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); opacity: 1; }
+        .nav-item:hover i { transform: scale(1.15); color: var(--info); }
+        .nav-item.active { background: linear-gradient(90deg, var(--primary) 0%, #3B82F6 100%); color: white; opacity: 1; box-shadow: 0 4px 15px rgba(37,99,235,0.3); }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; }
+        .header { height: var(--header-h); background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); display: flex; justify-content: space-between; align-items: center; padding: 0 32px; box-shadow: var(--shadow-sm); z-index: 10; border-bottom: 1px solid #E2E8F0; }
+        .header .page-title { font-size: 22px; font-weight: 600; margin: 0; background: linear-gradient(90deg, var(--dark), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .user-profile { display: flex; align-items: center; gap: 12px; font-weight: 500; background: white; padding: 6px 16px 6px 6px; border-radius: 50px; border: 1px solid #E2E8F0; box-shadow: var(--shadow-sm); cursor: pointer; }
+        .user-profile img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+
+        .content { flex: 1; padding: 32px; overflow-y: auto; scroll-behavior: smooth; }
+        .page-section { display: none; animation: slideUp 0.4s ease forwards; opacity: 0; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Grids & Cards */
+        .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; margin-bottom: 24px; }
+        
+        .card { background: var(--bg-card); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 24px; border: 1px solid #E2E8F0; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 16px; margin-bottom: 20px; }
+        .card-header h2 { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+        
+        table.data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+        table.data-table th, table.data-table td { border-bottom: 1px solid #F1F5F9; padding: 16px 20px; text-align: left; }
+        table.data-table th { background: #F8FAFC; color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 13px; }
+        table.data-table tbody tr:hover { background: #F8FAFC; }
+
+        /* POS */
+        .pos-container { display: flex; gap: 24px; height: calc(100vh - 180px); }
+        .search-box { position: relative; margin-bottom: 24px; }
+        .search-box i { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 20px; }
+        .search-box input { padding: 18px 24px 18px 60px; border-radius: 16px; border: 2px solid #E2E8F0; width: 100%; font-size: 16px; }
+        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 5px rgba(37,99,235,0.1); }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 24px; overflow-y: auto; padding-bottom: 20px; align-content: start; }
+        .product-card { background: white; border-radius: 16px; padding: 24px 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow-sm); transition: 0.3s; border: 2px solid transparent; position: relative; }
+        .product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+        .stock-badge { position: absolute; top: 12px; right: 12px; font-size: 11px; padding: 4px 10px; border-radius: 12px; background: #F1F5F9; color: var(--text-muted); font-weight: 600; }
+
+        /* Modal CRUD */
+        #appModal { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.8); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+        .modal-box { background:white; padding:32px; border-radius:var(--radius-lg); width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); animation: zoomIn 0.3s; }
+        
+        .del-card { border-left: 6px solid var(--warning); padding: 24px; border-radius: 16px; margin-bottom: 20px; background: white; box-shadow: var(--shadow-sm); position: relative; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <div style="font-size:64px; color:var(--primary); margin-bottom:16px;">
+                <i class="fa-solid fa-hard-hat" style="background: linear-gradient(135deg, #2563EB, #0EA5E9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            </div>
+            <h2 style="margin-bottom:8px; font-weight:700; color:var(--dark); font-size: 26px;">ระบบจัดการร้านวัสดุก่อสร้าง</h2>
+            <p style="color:var(--text-muted); margin-bottom:32px; font-size: 15px;">กรุณาลงชื่อเข้าใช้อย่างปลอดภัยตามแผนกของท่าน</p>
+            
+            <div class="form-group">
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; left: 16px; top: 15px; color: var(--text-muted);"></i>
+                    <input type="text" id="loginUsername" class="form-control" placeholder="ชื่อผู้ใช้งาน (เช่น sales, stock, hr)" style="padding-left: 44px; padding-top: 14px; padding-bottom: 14px;">
+                </div>
+            </div>
+            <div class="form-group" style="padding-bottom:1rem;">
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 16px; top: 15px; color: var(--text-muted);"></i>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="รหัสผ่าน" style="padding-left: 44px; padding-top: 14px; padding-bottom: 14px;">
+                </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%; padding:16px; font-size:16px; margin-top:10px; font-weight: 600;" onclick="handleLogin()">
+                เข้าสู่ระบบ / Sign In <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- CRUD MODAL -->
+    <div id="appModal">
+        <div class="modal-box">
+            <h2 id="modalTitle" style="margin-bottom:24px; font-size:22px; color:var(--dark); border-bottom:1px solid #F1F5F9; padding-bottom:16px;">Title</h2>
+            <div id="modalBody"></div>
+            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:32px; border-top:1px solid #F1F5F9; padding-top:20px;">
+                <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+                <button class="btn btn-primary" id="modalSaveBtn">บันทึกข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-container" id="mainApp">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-building-circle-check"></i>
+                <div style="display:flex;flex-direction:column;line-height:1.2;">
+                    <div style="font-size: 18px; letter-spacing: 0.5px;">ร้านวัสดุก่อสร้าง</div>
+                    <div id="sidebarRoleName" style="font-size:12px; font-weight:400; opacity:0.6;">ERP System Admin</div>
+                </div>
+            </div>
+            <ul class="nav-menu" id="navMenu"></ul>
+        </aside>
+        
+        <div class="main-wrapper">
+            <header class="header">
+                <h1 class="page-title" id="pageHeaderTitle">ภาพรวม</h1>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=User&background=2563EB&color=fff&bold=true" alt="User">
+                    <span id="headerUserName" style="margin-right: 10px;">ผู้ใช้งาน</span>
+                    <button class="btn btn-outline" style="padding: 8px 12px; color: var(--danger); border-color: #FEE2E2; background: #FEF2F2;" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- PAGE: PROFILE -->
+                <div id="page-profile" class="page-section">
+                    <div class="card" style="max-width:550px; margin:0 auto;">
+                        <div class="card-header"><h2><i class="fa-solid fa-id-card text-primary"></i> ข้อมูลส่วนตัว</h2></div>
+                        <div class="form-group"><label>ชื่อ-นามสกุล / Name</label><input type="text" class="form-control" id="profName" value=""></div>
+                        <div class="form-group"><label>ตำแหน่ง / Department</label><input type="text" class="form-control" id="profRole" disabled></div>
+                        <div class="form-group"><label>เบอร์ติดต่อ / Phone</label><input type="text" class="form-control" value="08X-XXXXXXX"></div>
+                        <button class="btn btn-primary" style="width:100%; padding: 16px; font-size: 16px;" onclick="alert('บันทึกการแก้ไขข้อมูลส่วนตัวสำเร็จ')"><i class="fa-solid fa-save"></i> บันทึกข้อมูลส่วนตัว</button>
+                    </div>
+                </div>
+
+                <!-- PAGE: POS -->
+                <div id="page-pos" class="page-section">
+                    <div class="pos-container">
+                        <div class="pos-products" style="flex:2.5;">
+                            <div class="search-box">
+                                <i class="fa-solid fa-barcode"></i>
+                                <input type="text" placeholder="สแกนบาร์โค้ด, ค้นหาชื่อวัสดุ หรือ ปูนคอนกรีต..." onkeyup="searchPOS(this.value)">
+                            </div>
+                            <div class="product-grid" id="posProductGrid"></div>
+                        </div>
+                        
+                        <div class="pos-cart" style="flex:1.5; background:white; border-radius:16px; padding:24px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column;">
+                            <div class="cart-header" style="display:flex; justify-content:space-between; border-bottom:1px solid #E2E8F0; padding-bottom:16px; margin-bottom:16px;">
+                                <h3 style="margin:0;"><i class="fa-solid fa-receipt text-primary"></i> รายการขาย</h3>
+                                <span class="badge badge-info" id="cartItemCount">0 ชิ้น</span>
+                            </div>
+                            <div class="cart-items" id="cartItemsContainer" style="flex:1; overflow-y:auto; margin-bottom:16px;"></div>
+                            
+                            <div style="background:#F8FAFC; padding:16px; border-radius:12px; margin-bottom:16px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--text-muted);"><span>ยอดรวมก่อนภาษี</span><span id="subTotal">฿ 0.00</span></div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--text-muted);"><span>ภาษี 7%</span><span id="vatTotal">฿ 0.00</span></div>
+                                <div style="display:flex; justify-content:space-between; font-size:20px; font-weight:700; color:var(--dark); margin-top:8px; border-top:1px dashed #CBD5E1; padding-top:8px;"><span>ยอดสุทธิ</span><span id="cartTotal" class="text-primary">฿ 0.00</span></div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label><i class="fa-solid fa-wallet text-primary"></i> ช่องทางการชำระเงิน</label>
+                                <select id="paymentMethod" class="form-control" style="cursor: pointer;">
+                                    <option value="เงินสด">💵 เงินสด (Cash)</option>
+                                    <option value="เงินโอน">📱 เงินโอน / พร้อมเพย์</option>
+                                    <option value="บัตรเครดิต">💳 บัตรเครดิต (Credit Card)</option>
+                                    <option value="ค้างชำระ">📝 วางบิล / เครดิตเทอม</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" style="width:100%; padding:16px; font-size:18px;" onclick="checkout()"><i class="fa-solid fa-cash-register"></i> ผูกบิลชำระเงิน</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: SALES HISTORY -->
+                <div id="page-sales-history" class="page-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-list-check text-primary"></i> จัดการข้อมูลการขายและประวัติรับชำระ</h2>
+                        </div>
+                        <div style="border-radius: 12px; border: 1px solid #F1F5F9; overflow: hidden;">
+                            <table class="data-table">
+                                <thead><tr><th>วันที่-เวลา</th><th>เลขที่บิล (Order)</th><th>รายการสินค้า</th><th>ยอดรวมสุทธิ (฿)</th><th>สถานะ</th><th id="thSalesAction" style="text-align: center;">จัดการ</th></tr></thead>
+                                <tbody id="salesHistoryTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: MASTER/STOCK -->
+                <div id="page-master" class="page-section">
+                    <div class="grid-4">
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('all')">
+                            <i class="fa-solid fa-cubes-stacked" style="font-size:28px; color:var(--primary);"></i> <span style="font-weight:600;">สินค้าและวัสดุทั้งหมด</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('low')">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size:28px; color:var(--danger);"></i> <span style="font-weight:600;">สินค้าใกล้หมด / หมด</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('sup')">
+                            <i class="fa-solid fa-handshake" style="font-size:28px; color:var(--success);"></i> <span style="font-weight:600;">จัดการผู้จำหน่าย</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('po')">
+                            <i class="fa-solid fa-file-signature" style="font-size:28px; color:var(--warning);"></i> <span style="font-weight:600;">จัดการใบสั่งซื้อ (PO)</span>
+                        </button>
+                    </div>
+                    
+                    <div class="card" id="stockViewContainer">
+                        <div class="card-header">
+                            <h2 id="stockViewTitle"><i class="fa-solid fa-database text-primary"></i> ฐานข้อมูล</h2>
+                            <div style="display:flex; gap:12px;">
+                                <button class="btn btn-warning" id="btnReportMinStock" style="display:none;" onclick="showPage('reports')"><i class="fa-solid fa-file-lines"></i> ดูรายงานสต๊อก</button>
+                                <button class="btn btn-primary" id="btnStockAdd" onclick="openAddStockForm()"><i class="fa-solid fa-plus"></i> เพิ่มข้อมูลใหม่</button>
+                            </div>
+                        </div>
+                        <div class="search-box" style="margin-bottom:20px;">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="stockSearchInput" placeholder="ค้นหาข้อมูล (ชื่อ, รหัส, อื่นๆ)..." onkeyup="renderStockTable(this.value)">
+                        </div>
+                        <div style="border-radius: 12px; border: 1px solid #F1F5F9; overflow: hidden;">
+                            <table class="data-table">
+                                <thead id="stockViewHead"></thead>
+                                <tbody id="stockViewBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: LOGISTICS & VEHICLES -->
+                <div id="page-logistic" class="page-section">
+                    <div class="grid-2">
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchLogTab('del')">
+                            <i class="fa-solid fa-truck-fast" style="font-size:28px; color:var(--warning);"></i> <span style="font-weight:600;">ข้อมูลการจัดส่งสินค้า</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:18px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchLogTab('vhc')">
+                            <i class="fa-solid fa-truck" style="font-size:28px; color:var(--info);"></i> <span style="font-weight:600;">ข้อมูลรถขนส่ง</span>
+                        </button>
+                    </div>
+
+                    <div class="card" style="margin-top:24px;">
+                        <div class="card-header">
+                            <h2 id="logTitle"><i class="fa-solid fa-list text-primary"></i> คิวงานและการจัดส่ง</h2>
+                            <div style="display:flex; gap:12px;">
+                                <button class="btn btn-info text-white" id="btnReportDelivery" style="background:var(--info)" onclick="showPage('reports')"><i class="fa-solid fa-file-lines"></i> ดูรายงานจัดส่ง</button>
+                                <button class="btn btn-primary" id="btnAddLogistics" style="display:inline-flex;" onclick="openAddLogsticsForm()"><i class="fa-solid fa-plus"></i> เพิ่มข้อมูลใหม่</button>
+                            </div>
+                        </div>
+                        <div class="search-box" style="margin-bottom:20px;">
+                            <i class="fa-solid fa-search"></i><input type="text" placeholder="ค้นหาข้อมูล..." onkeyup="renderLogisticsTable(this.value)">
+                        </div>
+                        <div id="logisticsContainer" style="display: flex; flex-direction: column;"></div>
+                        <div id="logisticsTableContainer" style="border-radius: 12px; border: 1px solid #F1F5F9; overflow: hidden; display:none;">
+                            <table class="data-table">
+                                <thead id="logViewHead"></thead>
+                                <tbody id="logViewBody"></tbody>
+                            </table>
+                        </div>
+                        <!-- GPS VIEW FOR DRIVERS -->
+                        <div id="driverMapSection" style="display:none; padding-top:20px; border-top:1px solid #E2E8F0; margin-top:20px;">
+                            <h3 style="margin-bottom:16px; color:var(--dark);"><i class="fa-solid fa-map-location-dot text-info"></i> ระบบนำทาง GPS (พนักงานขับรถ)</h3>
+                            <div style="background: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover; height:300px; border-radius:16px; display:flex; align-items:center; justify-content:center; box-shadow: inset 0 0 50px rgba(0,0,0,0.5);">
+                                <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(5px); padding:20px; border-radius:16px; text-align:center; box-shadow: var(--shadow-lg);">
+                                    <i class="fa-solid fa-location-dot" style="font-size:48px; color:var(--danger); animation: bounce 2s infinite;"></i>
+                                    <div style="font-weight:600; font-size:18px;">ระบบ Google Maps GPS นำทาง</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: REPORTS (DASHBOARD) -->
+                <div id="page-reports" class="page-section">
+                    <h2 style="margin-bottom:24px; color:var(--dark);"><i class="fa-solid fa-chart-line text-primary"></i> แดชบอร์ดและรายงาน (Reports)</h2>
+                    <div class="grid-4" style="grid-template-columns: repeat(2,1fr);">
+                        <div class="card"><div class="card-header"><h2 class="text-warning"><i class="fa-solid fa-triangle-exclamation"></i> สินค้าใกล้จะหมด</h2></div><h2 style="font-size:28px;" id="repCountLowStock">0 รายการ</h2></div>
+                        <div class="card"><div class="card-header"><h2 class="text-danger"><i class="fa-solid fa-circle-xmark"></i> สินค้าหมดสต๊อก</h2></div><h2 style="font-size:28px;" id="repCountOutOfStock">0 รายการ</h2></div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <!-- 2.14 Report Min Stock -->
+                        <div class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column;">
+                            <div style="padding:20px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center;">
+                                <h3 style="margin:0; font-size:16px; color:var(--dark);"><i class="fa-solid fa-boxes-stacked text-warning"></i> รายงานสินค้าที่ถึงจุดสั่งซื้อ</h3>
+                                <button class="btn btn-outline" style="padding:6px 12px; font-size:13px;" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์</button>
+                            </div>
+                            <div style="overflow-y:auto; flex:1; max-height:400px; padding:10px;">
+                                <table class="data-table" style="font-size:13px;">
+                                    <thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>คงเหลือ</th><th>จุดสั่งซื้อ</th><th>สถานะ</th></tr></thead>
+                                    <tbody id="reportMinStockBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 2.15 Report Deliveries -->
+                        <div class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column;">
+                            <div style="padding:20px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center;">
+                                <h3 style="margin:0; font-size:16px; color:var(--dark);"><i class="fa-solid fa-truck-fast text-info"></i> รายงานการจัดส่งสินค้า</h3>
+                                <button class="btn btn-outline" style="padding:6px 12px; font-size:13px;" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์</button>
+                            </div>
+                            <div style="overflow-y:auto; flex:1; max-height:400px; padding:10px;">
+                                <table class="data-table" style="font-size:13px;">
+                                    <thead><tr><th>อ้างอิงบิล</th><th>ลูกค้า (ปลายทาง)</th><th>รายการ</th><th>สถานะการจัดส่ง</th></tr></thead>
+                                    <tbody id="reportDeliveryBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: ACCOUNTING - EXPENSE (3.5) -->
+                <div id="page-accounting-expense" class="page-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-file-invoice-dollar text-primary"></i> 3.5 จัดการข้อมูลค่าใช้จ่ายของร้าน</h2>
+                            <button class="btn btn-primary" onclick="openExpenseModal()"><i class="fa-solid fa-plus"></i> เพิ่มค่าใช้จ่าย (3.5.1)</button>
+                        </div>
+                        <div style="border-radius: 12px; border: 1px solid #F1F5F9; overflow: hidden;">
+                            <table class="data-table">
+                                <thead><tr><th>วันที่</th><th>รายการค่าใช้จ่าย</th><th>จำนวนเงิน (บาท)</th><th style="text-align: center;">จัดการ (3.5.2, 3.5.3)</th></tr></thead>
+                                <tbody id="expenseTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE: ACCOUNTING - REPORTS (3.6, 3.8, 3.9, 3.10) -->
+                <div id="page-accounting-reports" class="page-section">
+                    <h2 style="margin-bottom:24px; color:var(--dark);"><i class="fa-solid fa-chart-line text-primary"></i> รายงานทางการเงินและการขาย</h2>
+                    
+                    <div class="grid-3">
+                        <div class="card" style="border-left: 4px solid var(--success);">
+                            <div class="card-header" style="border-bottom:none; margin-bottom:0; padding-bottom:0;"><h2 class="text-success"><i class="fa-solid fa-arrow-trend-up"></i> รายรับรวม</h2></div>
+                            <h2 style="font-size:32px; margin-top:10px;" id="financeTotalIncome">฿0</h2>
+                        </div>
+                        <div class="card" style="border-left: 4px solid var(--danger);">
+                            <div class="card-header" style="border-bottom:none; margin-bottom:0; padding-bottom:0;"><h2 class="text-danger"><i class="fa-solid fa-arrow-trend-down"></i> รายจ่ายรวม</h2></div>
+                            <h2 style="font-size:32px; margin-top:10px;" id="financeTotalExpense">฿0</h2>
+                        </div>
+                        <div class="card" style="border-left: 4px solid var(--primary);">
+                            <div class="card-header" style="border-bottom:none; margin-bottom:0; padding-bottom:0;"><h2 class="text-primary"><i class="fa-solid fa-scale-balanced"></i> สรุปผลกำไร-ขาดทุน</h2></div>
+                            <h2 style="font-size:32px; margin-top:10px;" id="financeNetProfit">฿0</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top:20px;" id="financePrintSection">
+                        <button class="btn btn-outline" style="padding:24px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="printFinancialReport('income-expense')">
+                            <i class="fa-solid fa-file-invoice" style="font-size:32px; color:var(--primary);"></i> 
+                            <span style="font-weight:600; font-size:16px;">3.8 พิมพ์รายงานรายรับ-รายจ่าย</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:24px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="printFinancialReport('income')">
+                            <i class="fa-solid fa-money-bill-wave" style="font-size:32px; color:var(--success);"></i> 
+                            <span style="font-weight:600; font-size:16px;">3.9 พิมพ์รายงานรายได้</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:24px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="printFinancialReport('sales-summary')">
+                            <i class="fa-solid fa-chart-bar" style="font-size:32px; color:var(--info);"></i> 
+                            <span style="font-weight:600; font-size:16px;">3.10 พิมพ์รายงานสรุปยอดขาย</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PAGE: ADMIN DASHBOARD (6.3 - 6.11) -->
+                <div id="page-admin-dashboard" class="page-section">
+                    <h2 style="margin-bottom:24px; color:var(--dark);"><i class="fa-solid fa-user-shield text-primary"></i> แดชบอร์ดผู้บริหาร (Executive Dashboard)</h2>
+                    <div class="grid-4">
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="showPage('sales-history')">
+                            <i class="fa-solid fa-cash-register" style="font-size:32px; color:var(--primary);"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.3 ดูรายงานข้อมูลการขาย</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="showPage('accounting-reports')">
+                            <i class="fa-solid fa-file-invoice-dollar" style="font-size:32px; color:var(--success);"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.4 ดูรายงานรายรับ-รายจ่าย</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="openAdminReportModal('6.5 ดูรายงานยอดขายตามช่วงเวลา')">
+                            <i class="fa-solid fa-calendar-days" style="font-size:32px; color:var(--info);"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.5 ดูรายงานยอดขายตามช่วงเวลา</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="openAdminReportModal('6.6 ดูรายงานสินค้าขายดี')">
+                            <i class="fa-solid fa-ranking-star" style="font-size:32px; color:var(--warning);"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.6 ดูรายงานสินค้าขายดี</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('all'); showPage('master');">
+                            <i class="fa-solid fa-box-open" style="font-size:32px; color:var(--dark);"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.7 ดูรายงานสินค้า</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="showPage('employee')">
+                            <i class="fa-solid fa-users" style="font-size:32px; color:#8B5CF6;"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.8 ดูข้อมูลพนักงาน</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchLogTab('del'); showPage('logistic');">
+                            <i class="fa-solid fa-truck-fast" style="font-size:32px; color:#F97316;"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.9 ดูรายงานการจัดส่งสินค้า</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('po'); showPage('master');">
+                            <i class="fa-solid fa-file-signature" style="font-size:32px; color:#EC4899;"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.10 ดูรายงานข้อมูลการสั่งซื้อสินค้า</span>
+                        </button>
+                        <button class="btn btn-outline" style="padding:20px; display:flex; flex-direction:column; gap:12px; background:white;" onclick="switchStockTab('sup'); showPage('master');">
+                            <i class="fa-solid fa-handshake" style="font-size:32px; color:#14B8A6;"></i> 
+                            <span style="font-weight:600; font-size:14px;">6.11 ดูรายงานข้อมูลผู้จำหน่าย</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PAGE: EMPLOYEE HR -->
+                <div id="page-employee" class="page-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-users text-primary"></i> 4.3 จัดการข้อมูลพนักงาน</h2>
+                            <button class="btn btn-primary" onclick="openEmployeeModal()"><i class="fa-solid fa-plus"></i> เพิ่มพนักงาน (4.3.1)</button>
+                        </div>
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="searchEmployeeInput" placeholder="4.4 ค้นหาข้อมูลพนักงาน (ชื่อ, รหัส, ตำแหน่ง)..." onkeyup="searchEmployees()">
+                        </div>
+                        <div style="border-radius: 12px; border: 1px solid #F1F5F9; overflow: hidden;">
+                            <table class="data-table">
+                                <thead><tr><th>รหัสพนักงาน</th><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>เบอร์โทรศัพท์</th><th>สถานะ</th><th style="text-align: center;">จัดการ (4.3.2, 4.3.3)</th></tr></thead>
+                                <tbody id="employeeTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // CORE SETTINGS AND DB
+        const ROLES = {
+            'sales': { name: 'ฝ่ายขาย / Sale', icon: 'fa-user-tie', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'pos', icon: 'fa-cash-register', title: 'ระบบขายหน้าร้าน (POS)'},
+                {id: 'sales-history', icon: 'fa-list-check', title: 'ประวัติและใบเสร็จ'}
+            ]},
+            'stock': { name: 'ฝ่ายคลังสินค้า / Inventory', icon: 'fa-boxes-stacked', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'master', icon: 'fa-box-open', title: 'จัดการสินค้าและสั่งซื้อ (CRUD)'},
+                {id: 'logistic', icon: 'fa-truck-fast', title: 'จัดการจัดส่งและรถขนส่ง'},
+                {id: 'reports', icon: 'fa-chart-pie', title: 'รายงานสต๊อก'}
+            ]},
+            'driver': { name: 'พนักงานขับรถ / Logistics', icon: 'fa-truck', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'logistic', icon: 'fa-map-location-dot', title: 'งานจัดส่งและแผนที่'}
+            ]},
+            'admin': { name: 'ผู้บริหาร / Executive', icon: 'fa-user-shield', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'admin-dashboard', icon: 'fa-layer-group', title: 'แดชบอร์ดผู้บริหาร (6.3 - 6.11)'},
+                {id: 'sales-history', icon: 'fa-list-check', title: 'รายงานข้อมูลการขาย'},
+                {id: 'accounting-reports', icon: 'fa-file-invoice-dollar', title: 'รายงานเงินและยอดขาย'},
+                {id: 'master', icon: 'fa-database', title: 'ฐานข้อมูลสินค้าและคลัง'},
+                {id: 'employee', icon: 'fa-users', title: 'รายงานข้อมูลพนักงาน'},
+                {id: 'logistic', icon: 'fa-truck', title: 'รายงานขนส่งและการส่งมอบ'}
+            ]},
+            'acc': { name: 'ฝ่ายบัญชี / Accounting', icon: 'fa-calculator', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'sales-history', icon: 'fa-list-check', title: 'การขายและรับชำระเงิน'},
+                {id: 'accounting-expense', icon: 'fa-file-invoice-dollar', title: 'จัดการค่าใช้จ่าย'},
+                {id: 'accounting-reports', icon: 'fa-chart-pie', title: 'รายงานการเงินและการขาย'}
+            ]},
+            'hr': { name: 'ฝ่ายบุคคล / Human Resources', icon: 'fa-user-tie', menu: [
+                {id: 'profile', icon: 'fa-id-card', title: 'ข้อมูลส่วนตัว'},
+                {id: 'employee', icon: 'fa-users', title: 'จัดการข้อมูลพนักงาน'}
+            ]}
+        };
+
+        let currentUser = null;
+        let _today = new Date().toLocaleDateString('th-TH');
+
+        // MOCK DATABASES (SUPPORTS FULL CRUD)
+        let employees = [
+            { id: 'EMP-001', name: 'นาย ขายดี มีทรัพย์', position: 'พนักงานขาย', phone: '081-111-2222', status: 'ทำงานอยู่' },
+            { id: 'EMP-002', name: 'นาย สมชาย ส่งของไว', position: 'พนักงานขับรถ', phone: '082-333-4444', status: 'ทำงานอยู่' }
+        ];
+
+        let productCatalog = [
+            { code: 'CON-01', name: 'คอนกรีตผสมเสร็จ 240 Ksc', category: 'คอนกรีตผสมเสร็จ', price: 1800, stock: 8, min: 10, unit: 'คิว', icon:'fa-truck-concrete' },
+            { code: 'MAT-01', name: 'ปูนซีเมนต์ปอร์ตแลนด์ เอราวัณ', category: 'วัสดุก่อสร้าง', price: 140, stock: 150, min: 50, unit: 'ถุง', icon:'fa-cubes-stacked' },
+            { code: 'MAT-02', name: 'อิฐมอญ 4 รู', category: 'วัสดุก่อสร้าง', price: 2.50, stock: 5000, min: 1000, unit: 'ก้อน', icon:'fa-layer-group' }
+        ];
+        let suppliers = [
+            { id: 'SUP-01', name: 'บริษัท ปูนซิเมนต์ไทย จำกัด', phone: '02-586-3333', note: 'ผู้จำหน่ายหลัก SCG' },
+            { id: 'SUP-02', name: 'บจก. เหล็กสยาม', phone: '081-999-8888', note: 'ส่งเหล็กเส้น' }
+        ];
+        let purchaseOrders = [
+            { id: 'PO-001', supplier: 'บริษัท ปูนซิเมนต์ไทย จำกัด', total: 125000, status: 'กำลังเดินทางมาส่ง' }
+        ];
+        
+        // FINANCIAL DATABASES
+        let shopExpenses = [
+            { id: 1, date: _today, title: 'ค่าไฟร้านเดือนนี้', amount: 4500 }
+        ];
+        let vehicles = [
+            { id: 'V-01', plate: '81-1234 กทม', type: 'รถโม่ปูน', driver: '-' },
+            { id: 'V-02', plate: '82-5678 กทม', type: 'รถบรรทุก 6 ล้อ', driver: '-' }
+        ];
+        let logisticsOrders = [ 
+            { id: 'INV-10025', customer: 'ลูกค้า พหลโยธิน', items: 'คอนกรีต 240Ksc 10 คิว', map:'ละติจูด13.7/100.5', status: 'รอการจัดคิวรถ' } 
+        ];
+        let salesHistory = [ 
+            { date: _today, id: 'INV-10025', items: 'คอนกรีต 240Ksc (10)', total: 18000, status: 'ชำระแล้ว (เงินสด)' }
+        ];
+        let cartProducts = [];
+
+        // AUTHENTICATION
+        function handleLogin() {
+            let u = document.getElementById('loginUsername').value.toLowerCase().trim();
+            let p = document.getElementById('loginPassword').value.trim();
+            if(ROLES[u] && p === '1234') { // Allow 1234 for all roles due to instruction change
+                currentUser = { id: u, ...ROLES[u], name: 'คุณ ' + u.charAt(0).toUpperCase() + u.slice(1) };
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                document.getElementById('headerUserName').innerText = currentUser.name;
+                document.getElementById('profName').value = currentUser.name;
+                document.getElementById('profRole').value = ROLES[u].name;
+                document.getElementById('sidebarRoleName').innerText = ROLES[u].name;
+                buildSidebar();
+                
+                // Init Permissions
+                document.getElementById('driverMapSection').style.display = (u==='driver') ? 'block' : 'none';
+                if(u==='driver') {
+                    // Update 5.5.1: Driver can add logistics / delivery
+                    document.getElementById('btnAddLogistics').style.display = 'inline-flex';
+                    document.getElementById('btnAddLogistics').innerHTML = '<i class="fa-solid fa-plus"></i> เพิ่มข้อมูลการส่งมอบงาน (5.5.1)';
+                    // Hide vehicle edit from driver
+                    document.querySelector('.grid-2 button:nth-child(2)').style.display = 'none'; 
+                } else if(u==='admin') {
+                    document.getElementById('btnAddLogistics').style.display = 'none';
+                    document.getElementById('btnStockAdd').style.display = 'none';
+                    document.getElementById('financePrintSection').style.display = 'none';
+                } else {
+                    document.getElementById('btnAddLogistics').style.display = 'inline-flex';
+                    document.getElementById('btnAddLogistics').innerHTML = '<i class="fa-solid fa-plus"></i> เพิ่มข้อมูลใหม่';
+                    // Show for others
+                    document.querySelector('.grid-2 button:nth-child(2)').style.display = 'flex';
+                    document.getElementById('btnStockAdd').style.display = 'inline-flex';
+                }
+                
+                // Renders
+                renderPOS(); renderSalesHistory(); renderDashboardReports(); switchStockTab('all'); switchLogTab('del');
+                renderExpense(); renderFinancialDashboard(); renderEmployees();
+                showPage(currentUser.menu[0].id, document.querySelector('.nav-item')); 
+            } else {
+                alert('ข้อมูลชื่อผู้ใช้งาน หรือ รหัสผ่านไม่ถูกต้อง');
+            }
+        }
+        function logout() { window.location.reload(); }
+
+        function buildSidebar() {
+            let ul = document.getElementById('navMenu'); ul.innerHTML = '';
+            currentUser.menu.forEach((m, idx) => {
+                ul.innerHTML += `<li class="nav-item ${idx===0?'active':''}" onclick="showPage('${m.id}', this)"><i class="fa-solid ${m.icon}"></i><span style="flex:1;">${m.title}</span></li>`;
+            });
+        }
+        function showPage(id, ele) {
+            document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(document.getElementById('page-'+id)) document.getElementById('page-'+id).style.display = 'block';
+            if(ele) { ele.classList.add('active'); document.getElementById('pageHeaderTitle').innerText = ele.innerText.trim(); }
+        }
+
+        // ====== CORE CRUD MODAL ENGINE ======
+        function openModal(title, fields, onSaveCallback) {
+            document.getElementById('appModal').style.display='flex';
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalBody').innerHTML = fields.map(f => {
+                let inp = f.type==='select' 
+                    ? `<select id="mod_${f.id}" class="form-control">${f.opts.map(o=>`<option value="${o}" ${f.val===o?'selected':''}>${o}</option>`).join('')}</select>` 
+                    : `<input type="${f.type||'text'}" id="mod_${f.id}" class="form-control" value="${f.val||''}" ${f.dis?'disabled':''}>`;
+                return `<div class="form-group"><label>${f.label}</label>${inp}</div>`;
+            }).join('');
+            document.getElementById('modalSaveBtn').onclick = () => {
+                let res = {};
+                fields.forEach(f => {
+                    let btnVal = document.getElementById(`mod_${f.id}`).value.trim();
+                    res[f.id] = (f.type==='number') ? parseFloat(btnVal)||0 : btnVal;
+                });
+                if(onSaveCallback(res) !== false) closeModal();
+            };
+        }
+        function openAdminReportModal(title) {
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-chart-line text-primary"></i> ' + title;
+            let mockData = '';
+            
+            // 6.5 View sales by date/period
+            if(title.includes('6.5')) {
+                // Calculate dynamic sum based on mock salesHistory
+                let ts = salesHistory.reduce((s, x) => s + x.total, 0);
+                mockData = `
+                <div style="margin-bottom: 20px; display:flex; gap: 10px;">
+                    <input type="date" class="form-control" value="2026-04-01"> 
+                    <span style="align-self:center;">ถึง</span> 
+                    <input type="date" class="form-control" value="2026-04-30"> 
+                    <button class="btn btn-primary"><i class="fa-solid fa-search"></i> ค้นหา</button>
+                </div>
+                <table class="data-table">
+                    <tr><th>วันที่ / ช่วงเวลา</th><th>รายการที่ขาย</th><th>ยอดขายสุทธิ</th></tr>
+                    <tr><td>01 เมษายน 2026 - 30 เมษายน 2026</td><td>${salesHistory.length} ออเดอร์</td><td style="color:var(--success);font-weight:700;">฿${ts.toLocaleString()}</td></tr>
+                    <tr><td>ไตรมาส 1 (ม.ค. - มี.ค.) / 2026</td><td>142 ออเดอร์</td><td style="color:var(--success);font-weight:700;">฿540,500</td></tr>
+                </table>`;
+            } else if(title.includes('6.6')) {
+                mockData = `<table class="data-table">
+                    <tr><th>อันดับ</th><th>ชื่อสินค้า</th><th>จำนวนที่ขายได้</th><th>รายได้รวม (บาท)</th></tr>
+                    <tr><td>1</td><td>ปูนซีเมนต์ปอร์ตแลนด์ เอราวัณ</td><td>1,250 ถุง</td><td style="color:var(--success);font-weight:700;">฿175,000</td></tr>
+                    <tr><td>2</td><td>คอนกรีตผสมเสร็จ 240 Ksc</td><td>24 คิว</td><td style="color:var(--success);font-weight:700;">฿43,200</td></tr>
+                </table>`;
+            }
+            // Removed the print button completely for admin viewing reports
+            document.getElementById('modalBody').innerHTML = mockData;
+            document.getElementById('modalSaveBtn').style.display = 'none';
+            document.getElementById('appModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('appModal').style.display='none'; document.getElementById('modalSaveBtn').style.display = 'inline-block'; }
+
+
+        // ====== MASTER DATA MODULE / STOCK ======
+        let _stkTab = 'all';
+        function switchStockTab(type) {
+            _stkTab = type;
+            let title = '';
+            if(type==='all') title='<i class="fa-solid fa-cubes-stacked text-primary"></i> ข้อมูลสินค้าและวัสดุทั้งหมด';
+            if(type==='low') title='<i class="fa-solid fa-triangle-exclamation text-danger"></i> สินค้าที่ต้องสั่งซื้อ (ใกล้หมด / หมด)';
+            if(type==='sup') title='<i class="fa-solid fa-handshake text-success"></i> ข้อมูลบริษัทผู้จำหน่าย';
+            if(type==='po') title='<i class="fa-solid fa-file-signature text-warning"></i> ประวัติการสั่งซื้อ (PO)';
+            document.getElementById('stockViewTitle').innerHTML = title;
+            document.getElementById('btnReportMinStock').style.display = (type==='all'||type==='low') ? 'inline-flex' : 'none';
+            renderStockTable();
+        }
+
+        function renderStockTable(kw='') {
+            let ht=''; let bt=''; kw = kw.toLowerCase();
+            let actHidden = currentUser && (currentUser.id === 'sales' || currentUser.id === 'admin'); 
+            
+            if(_stkTab==='all' || _stkTab==='low') {
+                ht = `<tr><th>รหัส</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th><th>สต๊อก</th><th>จุดสั่งซื้อ</th><th>สถานะ</th>${actHidden?'':'<th style="text-align:center; min-width:90px;">จัดการ</th>'}</tr>`;
+                
+                let source = productCatalog;
+                if(_stkTab==='low') source = productCatalog.filter(p => p.stock <= p.min);
+                // Sort by code for "all" and "low" tabs
+                source = source.slice().sort((a,b) => a.code.localeCompare(b.code));
+
+                source.filter(p=>p.name.toLowerCase().includes(kw)||p.code.toLowerCase().includes(kw)).forEach((p, idx) => {
+                    let stHtml = p.stock===0 ? '<span class="badge badge-danger">หมดสต๊อก</span>' : (p.stock<=p.min ? '<span class="badge badge-warning">ใกล้หมด</span>' : '<span class="badge badge-success">มีสินค้า</span>');
+                    let color = p.stock===0 ? 'var(--danger)' : (p.stock<=p.min ? 'var(--warning)' : 'var(--dark)');
+                    bt += `<tr>
+                        <td><strong>${p.code}</strong></td><td>${p.name}</td><td>${p.category}</td>
+                        <td style="font-weight:700; color:${color};">${p.stock} ${p.unit}</td><td>${p.min} ${p.unit}</td>
+                        <td>${stHtml}</td>
+                        ${actHidden?'':`<td style="text-align:center"><button class="act-btn edit" onclick="editProduct('${p.code}')"><i class="fa-solid fa-pen"></i></button><button class="act-btn del" onclick="delProduct('${p.code}')"><i class="fa-solid fa-trash"></i></button></td>`}
+                    </tr>`;
+                });
+            } else if(_stkTab==='sup') {
+                ht = `<tr><th>รหัสคู่ค้า</th><th>ชื่อบริษัท</th><th>เบอร์โทร</th><th>หมายเหตุ</th>${actHidden?'':'<th style="text-align:center">จัดการ</th>'}</tr>`;
+                suppliers.filter(s=>s.name.toLowerCase().includes(kw)||s.id.toLowerCase().includes(kw)).forEach(s=>{
+                    bt += `<tr><td><strong>${s.id}</strong></td><td>${s.name}</td><td>${s.phone}</td><td>${s.note}</td>
+                    ${actHidden?'':`<td style="text-align:center"><button class="act-btn edit" onclick="editSup('${s.id}')"><i class="fa-solid fa-pen"></i></button><button class="act-btn del" onclick="delSup('${s.id}')"><i class="fa-solid fa-trash"></i></button></td>`}</tr>`;
+                });
+            } else if(_stkTab==='po') {
+                ht = `<tr><th>รหัส PO</th><th>สั่งซื้อจากบริษัท</th><th>ยอดสั่งซื้อ (฿)</th><th>สถานะ</th><th style="text-align:center">จัดการ/รายงาน</th></tr>`;
+                purchaseOrders.filter(o=>o.id.toLowerCase().includes(kw)||o.supplier.toLowerCase().includes(kw)).forEach(o=>{
+                    let actPrint = (currentUser && currentUser.id === 'admin') ? '' : `<button class="act-btn print" onclick="alert('กำลังพิมพ์ใบสั่งซื้อ ${o.id}')" title="พิมพ์ใบสั่งซื้อ"><i class="fa-solid fa-print"></i></button>`;
+                    bt += `<tr><td><strong>${o.id}</strong></td><td>${o.supplier}</td><td>${o.total.toLocaleString()}</td><td><span class="badge badge-info">${o.status}</span></td>
+                    <td style="text-align:center">
+                        ${actPrint}
+                        ${actHidden?'':`<button class="act-btn edit" onclick="editPO('${o.id}')"><i class="fa-solid fa-pen"></i></button><button class="act-btn del" onclick="delPO('${o.id}')"><i class="fa-solid fa-trash"></i></button>`}
+                    </td></tr>`;
+                });
+            }
+            document.getElementById('stockViewHead').innerHTML=ht; document.getElementById('stockViewBody').innerHTML=bt;
+        }
+
+        function openAddStockForm() {
+            if(_stkTab==='all' || _stkTab==='low') {
+                openModal('เพิ่มข้อมูลสินค้า/วัสดุใหม่', [
+                    { id: 'code', label: 'รหัสสินค้า', val: 'PRD-'+Math.floor(Math.random()*1000) },
+                    { id: 'category', label: 'หมวดหมู่', type: 'select', opts: ['วัสดุก่อสร้าง', 'คอนกรีตผสมเสร็จ'] },
+                    { id: 'name', label: 'ชื่อสินค้า' },
+                    { id: 'price', label: 'ราคาขาย (บาท)', type: 'number' },
+                    { id: 'stock', label: 'จำนวนในสต๊อกแรกเข้า', type: 'number', val: '0' },
+                    { id: 'min', label: 'จุดที่ต้องสั่งซื้อ (Min Stock)', type: 'number', val: '10' },
+                    { id: 'unit', label: 'หน่วยนับ (เช่น คิว, ถุง, ก้อน)' }
+                ], (res) => {
+                    res.icon = res.category === 'คอนกรีตผสมเสร็จ' ? 'fa-truck-concrete' : 'fa-layer-group';
+                    productCatalog.push(res);
+                    renderStockTable(); renderPOS(); renderDashboardReports(); alert('บันทึกสินค้าใหม่สำเร็จ');
+                });
+            } else if(_stkTab==='sup') {
+                openModal('เพิ่มผู้จัดจำหน่าย', [
+                    { id: 'id', label: 'รหัสร้านค้า', val: 'SUP-'+Math.floor(Math.random()*100) },
+                    { id: 'name', label: 'ชื่อบริษัท / โรงงาน' },
+                    { id: 'phone', label: 'เบอร์โทรติดต่อ' },
+                    { id: 'note', label: 'หมายเหตุ' }
+                ], (r) => { suppliers.push(r); renderStockTable(); alert('บันทึกผู้จำหน่ายเร็จ'); });
+            } else if(_stkTab==='po') {
+                openModal('สร้างใบสั่งซื้อสินค้าใหม่', [
+                    { id: 'id', label: 'เลขที่ PO', val: 'PO-2569-'+Math.floor(Math.random()*1000) },
+                    { id: 'supplier', label: 'ผู้จัดจำหน่าย', type: 'select', opts: suppliers.map(s=>s.name) },
+                    { id: 'total', label: 'ยอดรวมการสั่งซื้อ (฿)', type: 'number' },
+                    { id: 'status', label: 'สถานะ', type: 'select', opts: ['ส่งคำสั่งซื้อแล้ว', 'กำลังจัดส่ง', 'รับสินค้าแล้ว'] }
+                ], (r) => { purchaseOrders.push(r); renderStockTable(); alert('บันทึกใบสั่งซื้อสำเร็จ'); });
+            }
+        }
+        
+        // Stock Editors
+        function editProduct(c) {
+            let p = productCatalog.find(x=>x.code===c);
+            openModal('แก้ไขสินค้า: '+c, [
+                { id: 'name', label: 'ชื่อสินค้า', val: p.name },
+                { id: 'price', label: 'ราคา (บาท)', type: 'number', val: p.price },
+                { id: 'stock', label: 'สต๊อกคงเหลือ', type: 'number', val: p.stock },
+                { id: 'min', label: 'จุดสั่งซื้อ (Min)', type: 'number', val: p.min },
+                { id: 'unit', label: 'หน่วยนับ', val: p.unit }
+            ], (r) => { Object.assign(p, r); renderStockTable(); renderPOS(); renderDashboardReports(); });
+        }
+        function delProduct(c) { if(confirm('ต้องการลบข้อมูลสินค้านี้?')) { productCatalog = productCatalog.filter(x=>x.code!==c); renderStockTable(); renderPOS(); renderDashboardReports(); } }
+        
+        function editSup(id) {
+            let s = suppliers.find(x=>x.id===id);
+            openModal('แก้ไขผู้จำหน่าย: '+id, [
+                { id: 'name', label: 'ชื่อบริษัท', val: s.name }, { id: 'phone', label: 'เบอร์ติดต่อ', val: s.phone }, { id: 'note', label: 'หมายเหตุ', val: s.note }
+            ], (r) => { Object.assign(s, r); renderStockTable(); });
+        }
+        function delSup(id) { if(confirm('ต้องการลบผู้จำหน่าย?')) { suppliers = suppliers.filter(x=>x.id!==id); renderStockTable(); } }
+
+        function editPO(id) {
+            let o = purchaseOrders.find(x=>x.id===id);
+            openModal('แก้ไขใบสั่งซื้อ: '+id, [
+                { id: 'status', label: 'สถานะ', type: 'select', opts: ['ส่งคำสั่งซื้อแล้ว', 'กำลังจัดส่ง', 'รับสินค้าแล้ว', 'ยกเลิก'], val: o.status }
+            ], (r) => { Object.assign(o, r); renderStockTable(); });
+        }
+        function delPO(id) { if(confirm('ต้องการลบใบสั่งซื้อ?')) { purchaseOrders = purchaseOrders.filter(x=>x.id!==id); renderStockTable(); } }
+
+
+        // ====== LOGISTICS & VEHICLES MODULE ======
+        let _logTab = 'del';
+        function switchLogTab(type) {
+            _logTab = type;
+            document.getElementById('logTitle').innerHTML = type==='del' ? '<i class="fa-solid fa-list text-warning"></i> คิวงานและการจัดส่ง' : '<i class="fa-solid fa-truck text-info"></i> ทะเบียนรถขนส่ง';
+            document.getElementById('btnReportDelivery').style.display = type==='del' ? 'inline-flex':'none';
+            renderLogisticsTable();
+        }
+
+        function renderLogisticsTable(kw='') {
+            kw = kw.toLowerCase();
+            let cDel = document.getElementById('logisticsContainer');
+            let cTb = document.getElementById('logisticsTableContainer');
+            let hd = document.getElementById('logViewHead'); let bd = document.getElementById('logViewBody');
+            
+            if(_logTab === 'del') {
+                cTb.style.display = 'none'; cDel.style.display = 'flex'; cDel.innerHTML='';
+                let q = logisticsOrders.filter(l=>l.id.toLowerCase().includes(kw) || l.customer.toLowerCase().includes(kw));
+                if(q.length===0) cDel.innerHTML = '<div style="padding:20px;text-align:center;">ไม่มีคิวงาน</div>';
+                q.slice().reverse().forEach(l => {
+                    let isDone = l.status.includes('ส่งมอบ'); let isRun = l.status.includes('ขับรถ');
+                    let color = isDone ? 'success' : (isRun ? 'info' : 'warning');
+                    
+                    let drvBtns = '';
+                    if(currentUser.id === 'driver' && !isDone) {
+                        drvBtns = `<div style="display:flex;gap:10px;margin-top:12px;">
+                            <button class="btn btn-info text-white" style="flex:1" onclick="updDel('${l.id}', 'กำลังขับรถไปส่ง')">ดำเนินการจัดส่ง</button>
+                            <button class="btn btn-success" style="flex:1" onclick="updDel('${l.id}', 'ส่งมอบสำเร็จแล้ว')">ปิดงานส่งมอบ</button>
+                        </div>`;
+                    }
+                    
+                    // 5.5.2 Delete, 5.5.3 Edit
+                    let admBtns = '';
+                    if(currentUser && currentUser.id !== 'admin') {
+                        admBtns = `<button class="act-btn edit" onclick="editDel('${l.id}')" title="5.5.3 แก้ไขข้อมูลการส่งมอบงาน"><i class="fa-solid fa-pen"></i></button> <button class="act-btn del" onclick="delDel('${l.id}')" title="5.5.2 ลบข้อมูลการส่งมอบงาน"><i class="fa-solid fa-trash"></i></button>`;
+                    }
+
+                    cDel.innerHTML += `<div class="del-card" style="border-left-color:var(--${color})">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:12px;border-bottom:1px solid #F1F5F9;padding-bottom:12px;">
+                            <div style="font-size:16px;font-weight:600;">${l.id} <span class="badge badge-${color}">${l.status}</span></div>
+                            <div>${admBtns}</div>
+                        </div>
+                        <div style="font-size:14px; margin-bottom:6px;"><i class="fa-regular fa-building text-muted" style="width:20px"></i> ลูกค้า: ${l.customer}</div>
+                        <div style="font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-box text-muted" style="width:20px"></i> สินค้า: ${l.items}</div>
+                        <div style="font-size:14px; margin-bottom:6px;"><i class="fa-solid fa-location-dot text-danger" style="width:20px"></i> พิกัด: ${l.map}</div>
+                        ${drvBtns}
+                    </div>`;
+                });
+            } else {
+                let showAction = currentUser && currentUser.id !== 'admin';
+                cDel.style.display = 'none'; cTb.style.display = 'block';
+                hd.innerHTML = `<tr><th>ทะเบียนรถ</th><th>ประเภทรถ</th><th>พนักงานขับรถประจำ</th><th>สถานะ</th>` + (showAction ? `<th style="text-align:center">จัดการ</th>` : '') + `</tr>`;
+                bd.innerHTML = '';
+                vehicles.filter(v=>v.plate.includes(kw)||v.driver.includes(kw)).forEach(v=>{
+                    let actCol = showAction ? `<td style="text-align:center"><button class="act-btn edit" onclick="editVhc('${v.id}')"><i class="fa-solid fa-pen"></i></button><button class="act-btn del" onclick="delVhc('${v.id}')"><i class="fa-solid fa-trash"></i></button></td>` : '';
+                    bd.innerHTML += `<tr><td><strong>${v.plate}</strong></td><td>${v.type}</td><td>${v.driver}</td><td><span class="badge badge-info">${v.status}</span></td>${actCol}</tr>`;
+                });
+            }
+        }
+
+        function openAddLogsticsForm() {
+            if(_logTab==='del') {
+                openModal('เพิ่มข้อมูลการส่งมอบงาน (5.5.1)', [
+                    { id: 'id', label: 'เลขที่อ้างอิง', val: 'INV-100'+Math.floor(Math.random()*90) },
+                    { id: 'customer', label: 'ชื่อลูกค้า (สถานที่จัดส่ง)' }, { id: 'items', label: 'รายการสินค้าที่จะส่ง' },
+                    { id: 'map', label: 'พิกัด GPS (5.4)' }, { id: 'status', label: 'สถานะคิวงาน', type: 'select', opts: ['รอการจัดคิวรถ', 'กำลังจัดรถขึ้นของ', 'ส่งมอบสำเร็จแล้ว'] }
+                ], (r) => { logisticsOrders.push(r); renderLogisticsTable(); renderDashboardReports(); });
+            } else {
+                openModal('เพิ่มข้อมูลรถขนส่ง', [
+                    { id: 'id', label: 'รหัสระบบ', val: 'V-'+Math.floor(Math.random()*100) },
+                    { id: 'plate', label: 'ป้ายทะเบียนรถ' }, { id: 'type', label: 'ประเภทรถ (เช่น รถโม่ปูน, รถ 6 ล้อ)' },
+                    { id: 'driver', label: 'พนักงานขับรถประจำ' }, { id: 'status', label: 'สถานะ', type: 'select', opts: ['พร้อมใช้งาน', 'ซ่อมบำรุง'] }
+                ], (r) => { vehicles.push(r); renderLogisticsTable(); });
+            }
+        }
+        function updDel(id, st) { let l = logisticsOrders.find(x=>x.id===id); l.status=st; renderLogisticsTable(); renderDashboardReports(); }
+        function editDel(id) {
+            let l = logisticsOrders.find(x=>x.id===id);
+            openModal('แก้ไขข้อมูลการส่งมอบงาน (5.5.3)', [
+                { id: 'customer', label: 'ชื่อลูกค้า', val: l.customer }, { id: 'items', label: 'รายการสินค้า', val: l.items },
+                { id: 'map', label: 'พิกัด GPS (5.4)', val: l.map },
+                { id: 'status', label: 'สถานะ', type: 'select', opts: ['รอการจัดคิวรถ', 'กำลังจัดรถขึ้นของ', 'กำลังขับรถไปส่ง', 'ส่งมอบสำเร็จแล้ว'], val: l.status }
+            ], (r) => { Object.assign(l, r); renderLogisticsTable(); renderDashboardReports(); });
+        }
+        function delDel(id) { if(confirm('ต้องการลบข้อมูลการส่งมอบงานนี้? (5.5.2)')) { logisticsOrders = logisticsOrders.filter(x=>x.id!==id); renderLogisticsTable(); renderDashboardReports(); } }
+
+        function editVhc(id) {
+            let v = vehicles.find(x=>x.id===id);
+            openModal('แก้ไขรถขนส่ง: '+v.plate, [
+                { id: 'type', label: 'ประเภท', val: v.type }, { id: 'driver', label: 'พนักงานขับรถ', val: v.driver },
+                { id: 'status', label: 'สถานะ', type: 'select', opts: ['พร้อมใช้งาน', 'ซ่อมบำรุง', 'กำลังจัดส่ง'], val: v.status }
+            ], (r) => { Object.assign(v, r); renderLogisticsTable(); });
+        }
+        function delVhc(id) { if(confirm('ต้องการลบรถขนส่ง?')) { vehicles = vehicles.filter(x=>x.id!==id); renderLogisticsTable(); } }
+
+        // ====== POS ======
+        function searchPOS(kw) { renderPOS(kw.toLowerCase()); }
+        function renderPOS(kw='') {
+            let g = document.getElementById('posProductGrid'); if(!g)return; g.innerHTML = '';
+            productCatalog.filter(p=>p.name.toLowerCase().includes(kw) || p.code.toLowerCase().includes(kw)).forEach(p => {
+                let low = p.stock <= p.min;
+                g.innerHTML += `<div class="product-card" onclick="addToCart('${p.code}')" style="${p.stock<=0?'opacity:0.5':''}">
+                    <span class="stock-badge" style="${low?'color:var(--danger); background:#FEF2F2;':''}"><i class="fa-solid fa-box"></i> มี ${p.stock} ${p.unit}</span>
+                    <div style="font-size:42px; margin:16px 0; color:var(--primary);"><i class="fa-solid ${p.icon}"></i></div>
+                    <h4 style="margin:0;font-size:15px;">${p.name}</h4><p style="margin:8px 0 0 0;font-weight:700;color:var(--primary);">฿${p.price}</p></div>`;
+            });
+        }
+        function addToCart(c) {
+            let p = productCatalog.find(x=>x.code===c); if(p.stock<=0) return;
+            let ci = cartProducts.find(x=>x.code===c);
+            if(ci) { if(ci.qty<p.stock) ci.qty++; } else { cartProducts.push({...p, qty:1}); } renderCart();
+        }
+        function cdq(i, v) { cartProducts[i].qty+=v; if(cartProducts[i].qty<=0) cartProducts.splice(i,1); renderCart(); }
+        function renderCart() {
+            let c = document.getElementById('cartItemsContainer'); let sum=0;
+            c.innerHTML = cartProducts.map((i,idx) => {
+                let t = i.price*i.qty; sum+=t;
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #F1F5F9;">
+                    <div><div style="font-weight:600;">${i.name}</div><div style="font-size:13px;color:var(--text-muted);">฿${i.price}</div></div>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <button class="act-btn" onclick="cdq(${idx},-1)">-</button><b>${i.qty}</b><button class="act-btn" onclick="cdq(${idx},1)">+</button>
+                        <div style="font-weight:700;">฿${t}</div>
+                    </div></div>`;
+            }).join('');
+            document.getElementById('subTotal').innerText='฿'+(sum*0.93).toFixed(2);
+            document.getElementById('vatTotal').innerText='฿'+(sum*0.07).toFixed(2);
+            document.getElementById('cartTotal').innerText='฿'+sum.toFixed(2);
+        }
+        function checkout() {
+            if(!cartProducts.length) return;
+            let sum=cartProducts.reduce((a,b)=>a+(b.price*b.qty),0);
+            let pM = document.getElementById('paymentMethod').value;
+            salesHistory.push({date:_today, id:'INV-'+Math.floor(Math.random()*90000), items:cartProducts.map(i=>`${i.name}(${i.qty})`).join(', '), total:sum, status:pM});
+            cartProducts.forEach(c => { let p = productCatalog.find(x=>x.code===c.code); p.stock -= c.qty; if(p.stock<0) p.stock=0; });
+            cartProducts=[]; renderCart(); renderPOS(); renderSalesHistory(); renderStockTable(); renderDashboardReports();
+            alert('ชำระสำเร็จ รูปแบบ: ' + pM);
+        }
+        
+        // HR FEATURES (4.3 - 4.4)
+        let editEmployeeIndex = -1;
+        function renderEmployees(filterKw = '') {
+            let tb = document.getElementById('employeeTableBody'); if(!tb) return;
+            let kw = filterKw.toLowerCase().trim();
+            let canEdit = currentUser && currentUser.id === 'hr';
+            
+            // Limit controls at the header level as well
+            let btnAdd = document.querySelector('#page-employee .btn-primary');
+            if (btnAdd) {
+                btnAdd.style.display = canEdit ? 'inline-flex' : 'none';
+            }
+            
+            let filteredEmployees = employees.filter(e => 
+                e.id.toLowerCase().includes(kw) || 
+                e.name.toLowerCase().includes(kw) || 
+                e.position.toLowerCase().includes(kw)
+            );
+
+            tb.innerHTML = filteredEmployees.map((e, index) => {
+                let actualIndex = employees.indexOf(e);
+                return `<tr>
+                    <td><strong>${e.id}</strong></td>
+                    <td>${e.name}</td>
+                    <td>${e.position}</td>
+                    <td>${e.phone}</td>
+                    <td><span class="badge ${e.status === 'ทำงานอยู่' ? 'badge-success' : 'badge-danger'}">${e.status}</span></td>
+                    <td style="text-align: center;">
+                        ${canEdit ? `<button class="btn btn-outline" style="padding:4px 8px; font-size:12px; margin-right:4px;" onclick="editEmployee(${actualIndex})"><i class="fa-solid fa-pen"></i> แก้ไข (4.3.3)</button>
+                        <button class="btn btn-outline" style="padding:4px 8px; font-size:12px; color:var(--danger); border-color:var(--danger);" onclick="deleteEmployee(${actualIndex})"><i class="fa-solid fa-trash"></i> ลบ (4.3.2)</button>` : '<span class="badge badge-info"><i class="fa-solid fa-eye"></i> ดูข้อมูล</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+            
+            if(filteredEmployees.length === 0) {
+                tb.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-solid fa-folder-open" style="font-size:32px; margin-bottom:10px; display:block;"></i>ไม่พบข้อมูลพนักงาน</td></tr>`;
+            }
+        }
+        
+        function searchEmployees() {
+            let val = document.getElementById('searchEmployeeInput').value;
+            renderEmployees(val);
+        }
+
+        function openEmployeeModal() {
+            editEmployeeIndex = -1;
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-user-plus text-primary"></i> เพิ่มพนักงาน (4.3.1)';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group"><label>รหัสพนักงาน</label><input type="text" id="empId" class="form-control" value="EMP-${String(employees.length+1).padStart(3,'0')}"></div>
+                <div class="form-group"><label>ชื่อ-นามสกุล</label><input type="text" id="empName" class="form-control"></div>
+                <div class="form-group"><label>ตำแหน่ง</label><input type="text" id="empPosition" class="form-control"></div>
+                <div class="form-group"><label>เบอร์โทรศัพท์</label><input type="text" id="empPhone" class="form-control"></div>
+                <div class="form-group"><label>สถานะ</label><select id="empStatus" class="form-control"><option>ทำงานอยู่</option><option>ลาออก</option></select></div>
+            `;
+            document.getElementById('modalSaveBtn').onclick = saveEmployee;
+            document.getElementById('appModal').style.display = 'flex';
+        }
+        
+        function editEmployee(index) {
+            editEmployeeIndex = index;
+            let e = employees[index];
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-user-pen text-primary"></i> แก้ไขข้อมูลพนักงาน (4.3.3)';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group"><label>รหัสพนักงาน</label><input type="text" id="empId" class="form-control" value="${e.id}" disabled></div>
+                <div class="form-group"><label>ชื่อ-นามสกุล</label><input type="text" id="empName" class="form-control" value="${e.name}"></div>
+                <div class="form-group"><label>ตำแหน่ง</label><input type="text" id="empPosition" class="form-control" value="${e.position}"></div>
+                <div class="form-group"><label>เบอร์โทรศัพท์</label><input type="text" id="empPhone" class="form-control" value="${e.phone}"></div>
+                <div class="form-group"><label>สถานะ</label><select id="empStatus" class="form-control"><option ${e.status==='ทำงานอยู่'?'selected':''}>ทำงานอยู่</option><option ${e.status==='ลาออก'?'selected':''}>ลาออก</option></select></div>
+            `;
+            document.getElementById('modalSaveBtn').onclick = saveEmployee;
+            document.getElementById('appModal').style.display = 'flex';
+        }
+
+        function saveEmployee() {
+            let id = document.getElementById('empId').value;
+            let name = document.getElementById('empName').value;
+            let position = document.getElementById('empPosition').value;
+            let phone = document.getElementById('empPhone').value;
+            let status = document.getElementById('empStatus').value;
+            
+            if(!name || !position) { alert('กรุณากรอกชื่อและตำแหน่งพนักงานให้ครบถ้วน'); return; }
+            
+            if(editEmployeeIndex === -1) {
+                employees.push({ id, name, position, phone, status });
+            } else {
+                employees[editEmployeeIndex] = { id, name, position, phone, status };
+            }
+            closeModal(); renderEmployees();
+        }
+
+        function deleteEmployee(index) {
+            if(confirm('ต้องการลบข้อมูลพนักงานท่านนี้ใช่หรือไม่? (4.3.2)')) {
+                employees.splice(index, 1);
+                renderEmployees();
+            }
+        }
+
+        function renderSalesHistory() {
+            let tb = document.getElementById('salesHistoryTableBody'); if(!tb) return;
+            let canEdit = currentUser && currentUser.id === 'acc';
+            
+            // Only Accounting can edit status
+            if (document.getElementById('thSalesAction')) {
+                document.getElementById('thSalesAction').style.display = canEdit ? 'table-cell' : 'none';
+            }
+
+            tb.innerHTML = salesHistory.slice().reverse().map((s, idx) => {
+                let actualIndex = salesHistory.length - 1 - idx;
+                let actions = canEdit ? `<td align="center"><button class="btn btn-outline" style="padding:4px 8px; font-size:12px; margin-right:4px;" onclick="editPaymentStatus(${actualIndex})">แก้ไขสถานะ (3.4)</button><button class="btn btn-primary" style="padding:4px 8px; font-size:12px;" onclick="printReceipt(${actualIndex})"><i class="fa-solid fa-print"></i> พิมพ์ใบเสร็จ (3.7)</button></td>` : '';
+                return `<tr><td>${s.date}</td><td><strong>${s.id}</strong></td><td>${s.items}</td><td style="color:var(--primary);font-weight:700;">฿${s.total}</td><td><span class="badge ${s.status.includes('ค้าง')?'badge-danger':'badge-success'}">${s.status}</span></td>${actions}</tr>`;
+            }).join('');
+            
+            if(currentUser && (currentUser.id === 'acc' || currentUser.id === 'admin')) renderFinancialDashboard();
+        }
+
+        // ACCOUNTING FEATURES (3.3 - 3.10)
+        function editPaymentStatus(index) {
+            let s = salesHistory[index];
+            let newStatus = prompt(`แก้ไขสถานะการชำระเงิน บิล: ${s.id}\nเช่น 'ชำระแล้ว (เงินสด)', 'ค้างชำระ'`, s.status);
+            if(newStatus && newStatus.trim() !== '') {
+                salesHistory[index].status = newStatus;
+                renderSalesHistory();
+            }
+        }
+        
+        function printReceipt(index) {
+            let s = salesHistory[index];
+            alert(`--- จำลองการพิมพ์ใบเสร็จรับเงิน ---\n\nใบเสร็จรับเงิน / Receipt (3.7)\nเลขที่: ${s.id}\nวันที่: ${s.date}\nรายการ: ${s.items}\nยอดสุทธิ: ${s.total} บาท\nสถานะ: ${s.status}\n\n----------------------------`);
+        }
+
+        // 3.5 Expense Management
+        let editExpenseIndex = -1;
+        function renderExpense() {
+            let tb = document.getElementById('expenseTableBody'); if(!tb) return;
+            let canEdit = currentUser && currentUser.id === 'acc';
+            
+            tb.innerHTML = shopExpenses.map((ex, i) => `<tr>
+                <td>${ex.date}</td><td>${ex.title}</td><td style="color:var(--danger);font-weight:700;">฿${ex.amount}</td>
+                <td style="text-align: center;">
+                    ${canEdit ? `<button class="btn btn-outline" style="padding:4px 8px; font-size:12px; margin-right:4px;" onclick="editExpense(${i})"><i class="fa-solid fa-pen"></i> แก้ไข (3.5.2)</button>
+                    <button class="btn btn-outline" style="padding:4px 8px; font-size:12px; color:var(--danger); border-color:var(--danger);" onclick="deleteExpense(${i})"><i class="fa-solid fa-trash"></i> ลบ (3.5.3)</button>` : '<span class="badge badge-info"><i class="fa-solid fa-eye"></i> ดูข้อมูล</span>'}
+                </td>
+            </tr>`).join('');
+        }
+        function openExpenseModal() {
+            editExpenseIndex = -1;
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-file-invoice-dollar text-primary"></i> เพิ่มค่าใช้จ่าย (3.5.1)';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group"><label>วันที่</label><input type="text" id="exDate" class="form-control" value="${_today}"></div>
+                <div class="form-group"><label>รายการค่าใช้จ่าย</label><input type="text" id="exTitle" class="form-control" placeholder="เช่น ค่าไฟ, ค่าน้ำ, ค่าแรง"></div>
+                <div class="form-group"><label>จำนวนเงิน (บาท)</label><input type="number" id="exAmount" class="form-control"></div>
+            `;
+            document.getElementById('modalSaveBtn').onclick = saveExpense;
+            document.getElementById('appModal').style.display = 'flex';
+        }
+        function editExpense(index) {
+            editExpenseIndex = index;
+            let ex = shopExpenses[index];
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen text-primary"></i> แก้ไขค่าใช้จ่าย (3.5.2)';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group"><label>วันที่</label><input type="text" id="exDate" class="form-control" value="${ex.date}"></div>
+                <div class="form-group"><label>รายการค่าใช้จ่าย</label><input type="text" id="exTitle" class="form-control" value="${ex.title}"></div>
+                <div class="form-group"><label>จำนวนเงิน (บาท)</label><input type="number" id="exAmount" class="form-control" value="${ex.amount}"></div>
+            `;
+            document.getElementById('modalSaveBtn').onclick = saveExpense;
+            document.getElementById('appModal').style.display = 'flex';
+        }
+        function saveExpense() {
+            let date = document.getElementById('exDate').value;
+            let title = document.getElementById('exTitle').value;
+            let amount = parseFloat(document.getElementById('exAmount').value);
+            if(!title || isNaN(amount)) { alert('ข้อมูลไม่ครบถ้วน'); return; }
+            
+            if(editExpenseIndex === -1) {
+                shopExpenses.push({ id: Date.now(), date, title, amount });
+            } else {
+                shopExpenses[editExpenseIndex] = { ...shopExpenses[editExpenseIndex], date, title, amount };
+            }
+            closeModal(); renderExpense(); renderFinancialDashboard();
+        }
+        function deleteExpense(index) {
+            if(confirm('ต้องการลบข้อมูลค่าใช้จ่ายนี้? (3.5.3)')) {
+                shopExpenses.splice(index, 1);
+                renderExpense(); renderFinancialDashboard();
+            }
+        }
+
+        // 3.6 Calculate Revenue - Expense
+        function renderFinancialDashboard() {
+            if(!document.getElementById('financeTotalIncome')) return;
+            
+            // Calculate Income (Only Paid or Partial)
+            let rawIncome = salesHistory.filter(s => !s.status.includes('ยกเลิก')).reduce((sum, s) => sum + s.total, 0);
+            
+            // Calculate Expense
+            let rawExpense = shopExpenses.reduce((sum, ex) => sum + ex.amount, 0);
+            
+            // Net
+            let net = rawIncome - rawExpense;
+            
+            document.getElementById('financeTotalIncome').innerText = '฿' + rawIncome.toLocaleString();
+            document.getElementById('financeTotalExpense').innerText = '฿' + rawExpense.toLocaleString();
+            document.getElementById('financeNetProfit').innerText = '฿' + net.toLocaleString();
+            document.getElementById('financeNetProfit').style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+        }
+
+        // 3.8 - 3.10 Print Reports
+        function printFinancialReport(type) {
+            let rptName = '';
+            if(type === 'income-expense') rptName = '(3.8) รายงานรายรับ-รายจ่าย';
+            else if(type === 'income') rptName = '(3.9) รายงานรายได้';
+            else if(type === 'sales-summary') rptName = '(3.10) รายงานสรุปยอดขาย';
+            
+            alert(`--- โหมดจำลองการพิมพ์ ---\n\nหัวข้อ: ${rptName}\nวันที่สั่งพิมพ์: ${new Date().toLocaleString('th-TH')}\nยอดรายรับรวม: ${document.getElementById('financeTotalIncome')?document.getElementById('financeTotalIncome').innerText:'-'} \nยอดรายจ่ายรวม: ${document.getElementById('financeTotalExpense')?document.getElementById('financeTotalExpense').innerText:'-'}\nกำไรสุทธิ: ${document.getElementById('financeNetProfit')?document.getElementById('financeNetProfit').innerText:'-'}\n\nพิมพ์ไปยังเครื่องพิมพ์เรียบร้อย...`);
+        }
+
+        function renderDashboardReports() {
+            if(!document.getElementById('reportMinStockBody')) return;
+            
+            // Reorder Report (Low/Out of Stock)
+            let lowItems = productCatalog.filter(p => p.stock <= p.min && p.stock > 0);
+            let outItems = productCatalog.filter(p => p.stock === 0);
+            
+            document.getElementById('repCountLowStock').innerText = lowItems.length + ' รายการ';
+            if(document.getElementById('repCountOutOfStock')) document.getElementById('repCountOutOfStock').innerText = outItems.length + ' รายการ';
+            
+            let allLow = productCatalog.filter(p => p.stock <= p.min);
+            document.getElementById('reportMinStockBody').innerHTML = allLow.map(p => `
+                <tr><td><strong>${p.code}</strong></td><td>${p.name}</td>
+                <td style="color:${p.stock===0?'var(--danger)':'var(--warning)'}; font-weight:700;">${p.stock} ${p.unit}</td>
+                <td>${p.min}</td>
+                <td>${p.stock===0?'<span class="badge badge-danger">หมดสต๊อก</span>':'<span class="badge badge-warning">ถึงจุดสั่งซื้อ</span>'}</td></tr>
+            `).join('');
+
+            // Delivery Report
+            document.getElementById('reportDeliveryBody').innerHTML = logisticsOrders.map(l => {
+                let isDone = l.status.includes('ส่งมอบ'); let isRun = l.status.includes('ขับรถ');
+                let stHTML = isDone ? '<span class="badge badge-success">'+l.status+'</span>' : (isRun ? '<span class="badge badge-info">'+l.status+'</span>' : '<span class="badge badge-warning">'+l.status+'</span>');
+                return `<tr><td><strong>${l.id}</strong></td><td>${l.customer}</td><td>${l.items}</td><td>${stHTML}</td></tr>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
